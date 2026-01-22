@@ -14,29 +14,22 @@ public class DBUtil {
 	}
 
 	public static Connection provideConnection() {
+	    try {
+	        ResourceBundle rb = ResourceBundle.getBundle("application");
+	        String url = rb.getString("db.connectionString");
+	        String user = rb.getString("db.username");
+	        String pass = rb.getString("db.password");
+	        String driver = rb.getString("db.driverName");
 
-		try {
-			if (conn == null || conn.isClosed()) {
-				ResourceBundle rb = ResourceBundle.getBundle("application");
-				String connectionString = rb.getString("db.connectionString");
-				String driverName = rb.getString("db.driverName");
-				String username = rb.getString("db.username");
-				String password = rb.getString("db.password");
-				try {
-					Class.forName(driverName);
-				} catch (ClassNotFoundException e) {
-					e.printStackTrace();
-				}
-				conn = DriverManager.getConnection(connectionString, username, password);
+	        Class.forName(driver); // com.mysql.cj.jdbc.Driver
+	        return DriverManager.getConnection(url, user, pass);
 
-			}
-		} catch (SQLException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-
-		return conn;
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        return null;
+	    }
 	}
+
 
 	public static void closeConnection(Connection con) {
 		/*

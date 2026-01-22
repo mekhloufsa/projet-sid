@@ -1,14 +1,14 @@
 package com.shashi.srv;
 
 import java.io.IOException;
+import java.net.URLEncoder;
 
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 /**
  * Servlet implementation class LogoutSrv
@@ -19,31 +19,26 @@ public class LogoutSrv extends HttpServlet {
 
 	public LogoutSrv() {
 		super();
-
 	}
 
+	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-		response.setContentType("text/html");
+		// Ne pas créer de session si elle n'existe pas
+		HttpSession session = request.getSession(false);
+		if (session != null) {
+			session.invalidate(); // détruit toutes les informations de session
+		}
 
-		HttpSession session = request.getSession();
-
-		session.setAttribute("username", null);
-		session.setAttribute("password", null);
-		session.setAttribute("usertype", null);
-		session.setAttribute("userdata", null);
-
-		RequestDispatcher rd = request.getRequestDispatcher("login.jsp?message=Successfully Logged Out!");
-
-		rd.forward(request, response);
-
+		// Rediriger vers la page de login avec un message encodé
+		String msg = URLEncoder.encode("Successfully Logged Out!", "UTF-8");
+		response.sendRedirect(request.getContextPath() + "/login.jsp?message=" + msg);
 	}
 
+	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-
 		doGet(request, response);
 	}
-
 }
